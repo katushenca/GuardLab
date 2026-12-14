@@ -16,6 +16,7 @@ public static class DependencyInjection
         services.AddScoped<LabCatalogService>();
         services.AddScoped<LabAdminService>();
         services.AddScoped<LabRunService>();
+        services.AddScoped<Labs.PriceTampering.PriceTamperingService>();
         services.AddScoped<VulnerableIdorService>();
         services.AddScoped<SafeIdorService>();
         services.AddScoped<AdminAuthService>();
