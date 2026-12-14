@@ -52,7 +52,8 @@ try
     foreach (var resourceName in new[]
              {
                  "GuardLab.DbMigrator.Seeds.03-seed.sql",
-                 "GuardLab.DbMigrator.Seeds.04-idor-guids.sql"
+                 "GuardLab.DbMigrator.Seeds.04-idor-guids.sql",
+                 "GuardLab.DbMigrator.Seeds.05-price-tampering.sql"
              })
     {
         var scriptName = Path.GetFileName(resourceName);

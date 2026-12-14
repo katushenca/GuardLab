@@ -120,6 +120,17 @@ button {
     background: #26354e
 }
 
+.price-lab .request-json {
+    font-family: ui-monospace, monospace;
+    line-height: 1.6;
+    resize: vertical
+}
+
+.price-lab button:disabled {
+    opacity: 0.6;
+    cursor: wait
+}
+
 .results {
     display: grid;
     grid-template-columns:1fr 1fr;

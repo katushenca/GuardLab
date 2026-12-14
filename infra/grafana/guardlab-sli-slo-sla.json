@@ -1,0 +1,280 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_VICTORIAMETRICS",
+      "label": "VictoriaMetrics",
+      "description": "",
+      "type": "datasource",
+      "pluginId": "prometheus",
+      "pluginName": "Prometheus"
+    }
+  ],
+  "__requires": [
+    { "type": "grafana", "id": "grafana", "name": "Grafana", "version": "10.0.0" },
+    { "type": "datasource", "id": "prometheus", "name": "Prometheus", "version": "1.0.0" },
+    { "type": "panel", "id": "timeseries", "name": "Time series", "version": "" },
+    { "type": "panel", "id": "stat", "name": "Stat", "version": "" },
+    { "type": "panel", "id": "text", "name": "Text", "version": "" }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Как читать дашборд",
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 0 },
+      "options": {
+        "mode": "markdown",
+        "content": "### GuardLab: SLI, SLO и SLA\n\n- **API SLI** - доля успешных проверок HTTP API. Цель SLO: **99,5%**.\n- **PostgreSQL SLI** - доля успешных TCP-проверок PostgreSQL. Цель SLO: **99,5%**.\n- **IDOR SLI** - доля успешных проверок полного сценария. Цель SLO: **99,5%**.\n- **SLA приложения** - доступность IDOR-сценария не ниже **99%** за выбранное окно.\n- **Error budget** - остаток допустимых ошибок SLA. Окно расчёта выбирается в переменной `window`."
+      },
+      "fieldConfig": { "defaults": {}, "overrides": [] }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Текущее состояние проб",
+      "description": "1 - проверка успешна, 0 - неуспешна.",
+      "datasource": { "type": "prometheus", "uid": "${DS_VICTORIAMETRICS}" },
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 4 },
+      "targets": [
+        { "refId": "A", "expr": "probe_success{job=~\"guardlab-probe-.*\"}", "instant": true, "legendFormat": "{{probe}}" }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 1,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": 0 }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "API - SLI и SLO 99,5% и SLA 99%",
+      "datasource": { "type": "prometheus", "uid": "${DS_VICTORIAMETRICS}" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 9 },
+      "targets": [
+        { "refId": "A", "expr": "avg_over_time(probe_success{job=\"guardlab-probe-api\"}[$window]) * 100", "legendFormat": "API SLI", "range": true },
+        { "refId": "B", "expr": "vector(99.5)", "legendFormat": "Цель SLO - 99,5%", "range": true },
+        {
+          "refId": "C",
+          "expr": "vector(99)",
+          "legendFormat": "SLA - 99%",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 70,
+          "max": 100,
+          "unit": "percent",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": 0 }, { "color": "green", "value": 99.5 }] },
+          "custom": { "drawStyle": "line", "lineWidth": 2, "showPoints": "never", "fillOpacity": 10 }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "PostgreSQL - SLI и SLO 99,5% и SLA 99%",
+      "datasource": { "type": "prometheus", "uid": "${DS_VICTORIAMETRICS}" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 },
+      "targets": [
+        { "refId": "A", "expr": "avg_over_time(probe_success{job=\"guardlab-probe-postgres\"}[$window]) * 100", "legendFormat": "PostgreSQL SLI", "range": true },
+        { "refId": "B", "expr": "vector(99.5)", "legendFormat": "Цель SLO - 99,5%", "range": true },
+        {
+          "refId": "C",
+          "expr": "vector(99)",
+          "legendFormat": "SLA - 99%",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 70,
+          "max": 100,
+          "unit": "percent",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": 0 }, { "color": "green", "value": 99.5 }] },
+          "custom": { "drawStyle": "line", "lineWidth": 2, "showPoints": "never", "fillOpacity": 10 }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "IDOR-сценарий - SLI и SLO 99,5% и SLA 99%",
+      "datasource": { "type": "prometheus", "uid": "${DS_VICTORIAMETRICS}" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 17 },
+      "targets": [
+        { "refId": "A", "expr": "avg_over_time(probe_success{job=\"guardlab-probe-idor-scenario\"}[$window]) * 100", "legendFormat": "IDOR SLI", "range": true },
+        { "refId": "B", "expr": "vector(99.5)", "legendFormat": "Цель SLO - 99,5%", "range": true },
+        {
+          "refId": "C",
+          "expr": "vector(99)",
+          "legendFormat": "SLA - 99%",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 70,
+          "max": 100,
+          "unit": "percent",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": 0 }, { "color": "green", "value": 99.5 }] },
+          "custom": { "drawStyle": "line", "lineWidth": 2, "showPoints": "never", "fillOpacity": 10 }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "SLA приложения - 99% за выбранное окно",
+      "description": "Фактическая доступность критического IDOR-сценария сравнивается с целевым SLA 99%.",
+      "datasource": { "type": "prometheus", "uid": "${DS_VICTORIAMETRICS}" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 17 },
+      "targets": [
+        { "refId": "A", "expr": "avg_over_time(probe_success{job=\"guardlab-probe-idor-scenario\"}[$window]) * 100", "legendFormat": "Доступность IDOR-сценария", "instant": true }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 100,
+          "unit": "percent",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": 0 }, { "color": "green", "value": 99 }] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Остаток бюджета ошибок SLA",
+      "description": "Для SLA 99% допустимо 1% неуспешных проверок. Отрицательное значение означает, что бюджет исчерпан.",
+      "datasource": { "type": "prometheus", "uid": "${DS_VICTORIAMETRICS}" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 25 },
+      "targets": [
+        { "refId": "A", "expr": "(1 - ((1 - avg_over_time(probe_success{job=\"guardlab-probe-idor-scenario\"}[$window])) / 0.01)) * 100", "legendFormat": "Остаток error budget", "instant": true }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": -100,
+          "max": 100,
+          "unit": "percent",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": 0 }, { "color": "yellow", "value": 25 }, { "color": "green", "value": 50 }] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Безопасный IDOR - доля отказов",
+      "description": "Доля проверок, в которых безопасная реализация отказала в доступе. Это показатель корректности обработки, а не доступности API.",
+      "datasource": { "type": "prometheus", "uid": "${DS_VICTORIAMETRICS}" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 25 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(100 * ((sum(increase(guardlab_lab_key_access_total{implementation=\"safe\",result=\"denied\"}[$window])) or vector(0)) / clamp_min(sum(increase(guardlab_lab_key_access_total{implementation=\"safe\"}[$window])), 1))) and (sum(increase(guardlab_lab_key_access_total{implementation=\"safe\"}[$window])) > 0)",
+          "legendFormat": "Доля корректных отказов",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 100,
+          "unit": "percent",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": 0 }, { "color": "green", "value": 100 }] },
+          "custom": { "drawStyle": "line", "lineWidth": 2, "showPoints": "never", "fillOpacity": 10 }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["GuardLab", "SLI", "SLO", "SLA"],
+  "templating": {
+    "list": [
+      {
+        "name": "window",
+        "type": "custom",
+        "label": "Окно расчёта",
+        "query": "30s,1m,5m,30m,1h,24h,30d",
+        "current": { "selected": true, "text": "5m", "value": "5m" },
+        "options": [
+          { "selected": false, "text": "30s", "value": "30s" },
+          { "selected": false, "text": "1m", "value": "1m" },
+          { "selected": true, "text": "5m", "value": "5m" },
+          { "selected": false, "text": "30m", "value": "30m" },
+          { "selected": false, "text": "1h", "value": "1h" },
+          { "selected": false, "text": "24h", "value": "24h" },
+          { "selected": false, "text": "30d", "value": "30d" }
+        ],
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "skipUrlSync": false
+      }
+    ]
+  },
+  "time": { "from": "now-30m", "to": "now" },
+  "timepicker": { "refresh_intervals": ["5s", "10s", "30s", "1m"] },
+  "timezone": "browser",
+  "title": "GuardLab - SLI, SLO и SLA",
+  "uid": "guardlab-sli-slo-sla",
+  "version": 1,
+  "weekStart": ""
+}
